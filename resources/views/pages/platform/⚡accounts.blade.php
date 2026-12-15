@@ -3,6 +3,7 @@
 use App\Domain\Platform\Exceptions\PlatformAccountException;
 use App\Domain\Platform\Services\PlatformAccountService;
 use App\Models\User;
+use App\Rules\DeliverableEmail;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -38,7 +39,7 @@ new #[Layout('layouts::platform')] class extends Component
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', new DeliverableEmail],
         ], [
             'email.unique' => 'Bu e-posta ile kayıtlı bir kullanıcı zaten var.',
         ]);

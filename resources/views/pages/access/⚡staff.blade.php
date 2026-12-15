@@ -8,6 +8,7 @@ use App\Domain\Access\Support\Module;
 use App\Domain\Access\Support\PermissionScope;
 use App\Domain\Organization\Models\Branch;
 use App\Models\User;
+use App\Rules\DeliverableEmail;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -72,7 +73,7 @@ new #[Layout('layouts::authenticated')] class extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email', 'unique:users,email', new DeliverableEmail],
             'branch_id' => ['required', $branchRule],
             'scope' => ['required', Rule::in(array_column(PermissionScope::cases(), 'value')), $this->grantableScopeRule()],
             'selectedBranches' => ['required_if:scope,selected_branches', 'array'],

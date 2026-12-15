@@ -5,6 +5,7 @@ namespace App\Domain\Access\Services;
 use App\Domain\Access\Notifications\DailyDigest;
 use App\Domain\Organization\Support\OrganizationStatus;
 use App\Models\User;
+use App\Support\Mail\EmailDeliverability;
 use App\Support\Notifications\NotificationKind;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -31,6 +32,7 @@ class DailyDigestService
             ->whereNotNull('organization_id')
             ->where('status', 'active')
             ->where('daily_digest', true)
+            ->whereNull('email_bounced_at')
             ->whereHas('organization', fn ($query) => $query->where('status', '!=', OrganizationStatus::Passive->value))
             ->chunkById(100, function (Collection $users) use ($now, &$sent) {
                 foreach ($users as $user) {
@@ -55,7 +57,8 @@ class DailyDigestService
         // denetim kaydı yazılmasın.
         User::whereKey($user->id)->update(['digest_sent_at' => $now]);
 
-        if ($notifications->isEmpty()) {
+        // Teslim edilemeyen adrese özet kuyruğa bile alınmaz (geri dönme önleme).
+        if ($notifications->isEmpty() || ! EmailDeliverability::canReceive($user)) {
             return false;
         }
 
