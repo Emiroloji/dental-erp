@@ -11,6 +11,7 @@ use App\Domain\Audit\Concerns\Auditable;
 use App\Domain\Organization\Models\Branch;
 use App\Domain\Organization\Models\Organization;
 use App\Domain\Organization\Models\Warehouse;
+use App\Support\Mail\EmailDeliverability;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -52,7 +53,30 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'daily_digest' => 'boolean',
             'digest_sent_at' => 'datetime',
+            'email_bounced_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Adres değişince eski adresin geri dönme işareti yeni adrese taşınmaz.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->isDirty('email') && ! $user->isDirty('email_bounced_at')) {
+                $user->email_bounced_at = null;
+            }
+        });
+    }
+
+    /**
+     * Teslim edilemeyen adrese e-posta kanalı hiç çalışmaz: rota null
+     * döndüğünde Laravel'in MailChannel'ı iletiyi gönderemeden atlar. Davet,
+     * şifre sıfırlama ve günlük özet tek yerden korunur.
+     */
+    public function routeNotificationForMail(): ?string
+    {
+        return EmailDeliverability::canReceive($this) ? $this->email : null;
     }
 
     /**

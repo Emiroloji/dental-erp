@@ -101,6 +101,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Teslim Edilemeyen Alan Adları
+    |--------------------------------------------------------------------------
+    |
+    | Bu alan adlarındaki kullanıcılara e-posta gönderilmez (bounce önleme).
+    | Virgülle ayrılır; nokta ile başlayan kayıt (".test") o uzantının tüm
+    | alan adlarını kapsar. Yerelde .test adreslerini log'da görmek için
+    | MAIL_UNDELIVERABLE_DOMAINS değişkeniyle listeyi daraltın.
+    |
+    */
+
+    'undeliverable_domains' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('MAIL_UNDELIVERABLE_DOMAINS', 'example.com,example.net,example.org,test.com,.test,.example,.invalid,.localhost')),
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Global "From" Address
     |--------------------------------------------------------------------------
     |

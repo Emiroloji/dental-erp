@@ -29,6 +29,8 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Fabrika adresleri example.* alanındadır; engel listesi testte boş, ilgili testler kendisi ayarlar. -->
+        <env name="MAIL_UNDELIVERABLE_DOMAINS" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="ERROR_REPORTER_DRIVER" value="none"/>
