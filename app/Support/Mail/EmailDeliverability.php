@@ -20,8 +20,9 @@ final class EmailDeliverability
     }
 
     /**
-     * Liste config('mail.undeliverable_domains') içindedir. Nokta ile başlayan
-     * bir kayıt (".test") o uzantıyla biten bütün alan adlarını kapsar.
+     * Liste config('mail.undeliverable_domains') içindedir. Bir alan adı kaydı
+     * (example.org) alt alan adlarını da kapsar; nokta ile başlayan bir kayıt
+     * (".test") o uzantıyla biten bütün alan adlarını kapsar.
      */
     public static function isUndeliverableAddress(string $email): bool
     {
@@ -40,7 +41,7 @@ final class EmailDeliverability
 
             $matches = str_starts_with($blocked, '.')
                 ? str_ends_with($domain, $blocked)
-                : $domain === $blocked;
+                : $domain === $blocked || str_ends_with($domain, '.'.$blocked);
 
             if ($matches) {
                 return true;
